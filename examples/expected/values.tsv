@@ -1,0 +1,3 @@
+fst(kinship, weights_subpops(subpops))	0.2126637584452114
+fst(kinship)	0.19111902318657525
+mean_kinship(kinship, weights)	0.076986862504820924

@@ -1,0 +1,11 @@
+# several threads: each run alone on the machine
+id	bfile	labs	estimator	loci	programs	threads
+common_n10000_t1	common_n10000	common_n10000.labs.txt	rom	all	default,suite	1
+common_n10000_t2	common_n10000	common_n10000.labs.txt	rom	all	default,suite	2
+common_n10000_t4	common_n10000	common_n10000.labs.txt	rom	all	default,suite	4
+common_n10000_t8	common_n10000	common_n10000.labs.txt	rom	all	default,suite	8
+seq_n10000_t2	seq_n10000	seq_n10000.labs.txt	rom	all	default,suite	2
+seq_n10000_t4	seq_n10000	seq_n10000.labs.txt	rom	all	default,suite	4
+seq_n10000_t8	seq_n10000	seq_n10000.labs.txt	rom	all	default,suite	8
+common_n50000_t8	common_n50000	common_n50000.labs.txt	rom	all	default,suite	8
+seq_n50000_t8	seq_n50000	seq_n50000.labs.txt	rom	all	default,suite	8

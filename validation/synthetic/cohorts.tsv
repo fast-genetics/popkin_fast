@@ -1,0 +1,20 @@
+# the simulated cohorts of the scaling runs (simulate.py; 10 subpopulations, FST 0.1, a fifth in families, seed 1)
+name	n	m	spectrum	missing
+common_n1000	1000	100000	common	0
+seq_n1000	1000	100000	sequencing	0
+common_n2000	2000	100000	common	0
+seq_n2000	2000	100000	sequencing	0
+common_n5000	5000	100000	common	0
+seq_n5000	5000	100000	sequencing	0
+common_n10000	10000	100000	common	0
+seq_n10000	10000	100000	sequencing	0
+common_n20000	20000	100000	common	0
+seq_n20000	20000	100000	sequencing	0
+common_n50000	50000	100000	common	0
+seq_n50000	50000	100000	sequencing	0
+seq_n5000_m10k	5000	10000	sequencing	0
+seq_n5000_m1M	5000	1000000	sequencing	0
+common_n5000_miss0.001	5000	100000	common	0.001
+common_n5000_miss0.01	5000	100000	common	0.01
+common_n5000_miss0.05	5000	100000	common	0.05
+seq_n5000_miss0.01	5000	100000	sequencing	0.01

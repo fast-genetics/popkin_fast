@@ -1,0 +1,9 @@
+input	kind	individuals	loci	popkin_wall_s	popkin_cpu_s	popkin_fast_wall_s	popkin_fast_cpu_s	identical
+vignette example	fileset (BEDMatrix)	159	5000	0.099	0.100	0.061	0.060	TRUE
+vignette example	matrix in memory	159	5000	0.082	0.080	0.154	0.150	TRUE
+1000 Genomes, Europeans	fileset (BEDMatrix)	633	50000	7.264	7.130	0.097	0.100	TRUE
+1000 Genomes, Europeans	matrix in memory	633	50000	6.775	6.660	1.370	1.350	TRUE
+1000 Genomes, everyone, 5,000 loci	fileset (BEDMatrix)	3202	5000	25.187	24.710	0.391	0.380	TRUE
+1000 Genomes, everyone, 5,000 loci	matrix in memory	3202	5000	24.847	24.400	1.111	1.090	TRUE
+1000 Genomes, everyone	fileset (BEDMatrix)	3202	20000	99.086	97.280	0.594	0.580	TRUE
+1000 Genomes, everyone	matrix in memory	3202	20000	99.905	98.010	2.677	2.630	TRUE

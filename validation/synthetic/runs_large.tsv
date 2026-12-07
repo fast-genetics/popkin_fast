@@ -1,0 +1,8 @@
+# cohorts of population size, 16 threads, each run alone on the machine; popkin-suite on the first 10,000 loci
+id	bfile	labs	estimator	loci	programs	threads
+common_n100000_t16	common_n100000	common_n100000.labs.txt	rom	all	default	16
+common_n100000_suite_t16	common_n100000	common_n100000.labs.txt	rom	10000	default,suite	16
+seq_n100000_t16	seq_n100000	seq_n100000.labs.txt	rom	all	default	16
+seq_n100000_suite_t16	seq_n100000	seq_n100000.labs.txt	rom	10000	default,suite	16
+common_n100000_miss_t16	common_n100000_miss0.005	common_n100000_miss0.005.labs.txt	rom	all	default	16
+common_n200000_t16	common_n200000	common_n200000.labs.txt	rom	all	default	16
