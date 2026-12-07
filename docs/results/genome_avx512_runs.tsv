@@ -1,0 +1,3 @@
+id	individuals	loci	estimator	labels	program	threads	wall_s	cpu_s	peak_mb	exit
+genome_common_t1_avx512	3202	20548664	rom	common_genome.pop.txt	default	1	273.73	269.20	745	0
+genome_common_t1_avx512	3202	20548664	rom	common_genome.pop.txt	suite	1	403.72	396.66	47	130

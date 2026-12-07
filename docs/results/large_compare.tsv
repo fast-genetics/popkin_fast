@@ -1,0 +1,7 @@
+id	comparison	file	result
+common_n100000_suite_t16	suite against default	grm.bin	5000050000 of 5000050000 floats differ, largest difference 0.28
+common_n100000_suite_t16	suite against default	grm.N.bin	identical
+common_n100000_suite_t16	suite against default	Amin.txt	different size
+seq_n100000_suite_t16	suite against default	grm.bin	5000050000 of 5000050000 floats differ, largest difference 0.0977
+seq_n100000_suite_t16	suite against default	grm.N.bin	identical
+seq_n100000_suite_t16	suite against default	Amin.txt	differs at byte 4

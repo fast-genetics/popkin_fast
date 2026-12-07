@@ -1,0 +1,211 @@
+id	comparison	file	result
+common_n1000	exact against R	kinship.f64	identical
+common_n1000	exact against R	M.f64	identical
+common_n1000	exact against R	grm.bin	identical
+common_n1000	exact against R	grm.N.bin	identical
+common_n1000	exact against R	grm.id	identical
+common_n1000	exact against R	inbr.f64	identical
+common_n1000	exact against R	pwfst.f64	identical
+common_n1000	exact against R	fst.f64	identical
+common_n1000	default against exact	kinship.f64	identical
+common_n1000	default against exact	M.f64	identical
+common_n1000	suite against default	grm.bin	500500 of 500500 floats differ, largest difference 5.5e-07
+common_n1000	suite against default	grm.N.bin	identical
+common_n1000	suite against default	Amin.txt	identical
+common_n10000	suite against default	grm.bin	50005000 of 50005000 floats differ, largest difference 0.00297
+common_n10000	suite against default	grm.N.bin	identical
+common_n10000	suite against default	Amin.txt	differs at byte 5
+seq_n1000	exact against R	kinship.f64	identical
+seq_n1000	exact against R	M.f64	identical
+seq_n1000	exact against R	grm.bin	identical
+seq_n1000	exact against R	grm.N.bin	identical
+seq_n1000	exact against R	grm.id	identical
+seq_n1000	exact against R	inbr.f64	identical
+seq_n1000	exact against R	pwfst.f64	identical
+seq_n1000	exact against R	fst.f64	identical
+seq_n1000	default against exact	kinship.f64	identical
+seq_n1000	default against exact	M.f64	identical
+seq_n1000	suite against default	grm.bin	500500 of 500500 floats differ, largest difference 4.32e-07
+seq_n1000	suite against default	grm.N.bin	identical
+seq_n1000	suite against default	Amin.txt	identical
+common_n2000	exact against R	kinship.f64	identical
+common_n2000	exact against R	M.f64	identical
+common_n2000	exact against R	grm.bin	identical
+common_n2000	exact against R	grm.N.bin	identical
+common_n2000	exact against R	grm.id	identical
+common_n2000	exact against R	inbr.f64	identical
+common_n2000	exact against R	pwfst.f64	identical
+common_n2000	exact against R	fst.f64	identical
+common_n2000	default against exact	kinship.f64	identical
+common_n2000	default against exact	M.f64	identical
+common_n2000	suite against default	grm.bin	2001000 of 2001000 floats differ, largest difference 2.02e-06
+common_n2000	suite against default	grm.N.bin	identical
+common_n2000	suite against default	Amin.txt	different size
+seq_n2000	exact against R	kinship.f64	identical
+seq_n2000	exact against R	M.f64	identical
+seq_n2000	exact against R	grm.bin	identical
+seq_n2000	exact against R	grm.N.bin	identical
+seq_n2000	exact against R	grm.id	identical
+seq_n2000	exact against R	inbr.f64	identical
+seq_n2000	exact against R	pwfst.f64	identical
+seq_n2000	exact against R	fst.f64	identical
+seq_n2000	default against exact	kinship.f64	identical
+seq_n2000	default against exact	M.f64	identical
+seq_n2000	suite against default	grm.bin	2001000 of 2001000 floats differ, largest difference 1.3e-06
+seq_n2000	suite against default	grm.N.bin	identical
+seq_n2000	suite against default	Amin.txt	differs at byte 8
+seq_n10000	suite against default	grm.bin	50005000 of 50005000 floats differ, largest difference 0.00567
+seq_n10000	suite against default	grm.N.bin	identical
+seq_n10000	suite against default	Amin.txt	different size
+common_n20000	suite against default	grm.bin	200010000 of 200010000 floats differ, largest difference 0.0226
+common_n20000	suite against default	grm.N.bin	identical
+common_n20000	suite against default	Amin.txt	differs at byte 4
+common_n10000_R	exact against R	kinship.f64	identical
+common_n10000_R	exact against R	M.f64	identical
+common_n10000_R	exact against R	grm.bin	identical
+common_n10000_R	exact against R	grm.N.bin	identical
+common_n10000_R	exact against R	grm.id	identical
+common_n10000_R	exact against R	inbr.f64	identical
+common_n10000_R	exact against R	pwfst.f64	identical
+common_n10000_R	exact against R	fst.f64	identical
+common_n20000_R	exact against R	kinship.f64	identical
+common_n20000_R	exact against R	M.f64	identical
+common_n20000_R	exact against R	grm.bin	identical
+common_n20000_R	exact against R	grm.N.bin	identical
+common_n20000_R	exact against R	grm.id	identical
+common_n20000_R	exact against R	inbr.f64	identical
+common_n20000_R	exact against R	pwfst.f64	identical
+common_n20000_R	exact against R	fst.f64	identical
+seq_n5000_m10k	exact against R	kinship.f64	identical
+seq_n5000_m10k	exact against R	M.f64	identical
+seq_n5000_m10k	exact against R	grm.bin	identical
+seq_n5000_m10k	exact against R	grm.N.bin	identical
+seq_n5000_m10k	exact against R	grm.id	identical
+seq_n5000_m10k	exact against R	inbr.f64	identical
+seq_n5000_m10k	exact against R	pwfst.f64	identical
+seq_n5000_m10k	exact against R	fst.f64	identical
+seq_n5000_m10k	default against exact	kinship.f64	identical
+seq_n5000_m10k	default against exact	M.f64	identical
+seq_n5000_m10k	suite against default	grm.bin	12502500 of 12502500 floats differ, largest difference 7.46e-05
+seq_n5000_m10k	suite against default	grm.N.bin	identical
+seq_n5000_m10k	suite against default	Amin.txt	differs at byte 6
+seq_n10000_R	exact against R	kinship.f64	identical
+seq_n10000_R	exact against R	M.f64	identical
+seq_n10000_R	exact against R	grm.bin	identical
+seq_n10000_R	exact against R	grm.N.bin	identical
+seq_n10000_R	exact against R	grm.id	identical
+seq_n10000_R	exact against R	inbr.f64	identical
+seq_n10000_R	exact against R	pwfst.f64	identical
+seq_n10000_R	exact against R	fst.f64	identical
+seq_n20000	suite against default	grm.bin	200010000 of 200010000 floats differ, largest difference 0.0226
+seq_n20000	suite against default	grm.N.bin	identical
+seq_n20000	suite against default	Amin.txt	differs at byte 5
+seq_n5000_m1M	suite against default	grm.bin	12502500 of 12502500 floats differ, largest difference 0.000648
+seq_n5000_m1M	suite against default	grm.N.bin	identical
+seq_n5000_m1M	suite against default	Amin.txt	differs at byte 6
+seq_n20000_R	exact against R	kinship.f64	identical
+seq_n20000_R	exact against R	M.f64	identical
+seq_n20000_R	exact against R	grm.bin	identical
+seq_n20000_R	exact against R	grm.N.bin	identical
+seq_n20000_R	exact against R	grm.id	identical
+seq_n20000_R	exact against R	inbr.f64	identical
+seq_n20000_R	exact against R	pwfst.f64	identical
+seq_n20000_R	exact against R	fst.f64	identical
+seq_n5000	exact against R	kinship.f64	identical
+seq_n5000	exact against R	M.f64	identical
+seq_n5000	exact against R	grm.bin	identical
+seq_n5000	exact against R	grm.N.bin	identical
+seq_n5000	exact against R	grm.id	identical
+seq_n5000	exact against R	inbr.f64	identical
+seq_n5000	exact against R	pwfst.f64	identical
+seq_n5000	exact against R	fst.f64	identical
+seq_n5000	default against exact	kinship.f64	identical
+seq_n5000	default against exact	M.f64	identical
+seq_n5000	suite against default	grm.bin	12502500 of 12502500 floats differ, largest difference 4.86e-05
+seq_n5000	suite against default	grm.N.bin	identical
+seq_n5000	suite against default	Amin.txt	differs at byte 7
+common_n5000	exact against R	kinship.f64	identical
+common_n5000	exact against R	M.f64	identical
+common_n5000	exact against R	grm.bin	identical
+common_n5000	exact against R	grm.N.bin	identical
+common_n5000	exact against R	grm.id	identical
+common_n5000	exact against R	inbr.f64	identical
+common_n5000	exact against R	pwfst.f64	identical
+common_n5000	exact against R	fst.f64	identical
+common_n5000	default against exact	kinship.f64	identical
+common_n5000	default against exact	M.f64	identical
+common_n5000	suite against default	grm.bin	12502500 of 12502500 floats differ, largest difference 0.000712
+common_n5000	suite against default	grm.N.bin	identical
+common_n5000	suite against default	Amin.txt	differs at byte 6
+common_n5000_mor	exact against R	kinship.f64	identical
+common_n5000_mor	exact against R	M.f64	identical
+common_n5000_mor	exact against R	grm.bin	identical
+common_n5000_mor	exact against R	grm.N.bin	identical
+common_n5000_mor	exact against R	grm.id	identical
+common_n5000_mor	exact against R	inbr.f64	identical
+common_n5000_mor	exact against R	pwfst.f64	identical
+common_n5000_mor	exact against R	fst.f64	identical
+common_n5000_mor	default against exact	kinship.f64	identical
+common_n5000_mor	default against exact	M.f64	identical
+common_n5000_miss0.01_mor	exact against R	kinship.f64	identical
+common_n5000_miss0.01_mor	exact against R	M.f64	identical
+common_n5000_miss0.01_mor	exact against R	grm.bin	identical
+common_n5000_miss0.01_mor	exact against R	grm.N.bin	identical
+common_n5000_miss0.01_mor	exact against R	grm.id	identical
+common_n5000_miss0.01_mor	exact against R	inbr.f64	identical
+common_n5000_miss0.01_mor	exact against R	pwfst.f64	identical
+common_n5000_miss0.01_mor	exact against R	fst.f64	identical
+common_n5000_miss0.01_mor	default against exact	kinship.f64	identical
+common_n5000_miss0.01_mor	default against exact	M.f64	identical
+seq_n5000_miss0.01	exact against R	kinship.f64	identical
+seq_n5000_miss0.01	exact against R	M.f64	identical
+seq_n5000_miss0.01	exact against R	grm.bin	identical
+seq_n5000_miss0.01	exact against R	grm.N.bin	identical
+seq_n5000_miss0.01	exact against R	grm.id	identical
+seq_n5000_miss0.01	exact against R	inbr.f64	identical
+seq_n5000_miss0.01	exact against R	pwfst.f64	identical
+seq_n5000_miss0.01	exact against R	fst.f64	identical
+seq_n5000_miss0.01	default against exact	kinship.f64	identical
+seq_n5000_miss0.01	default against exact	M.f64	identical
+seq_n5000_miss0.01	suite against default	grm.bin	12502500 of 12502500 floats differ, largest difference 3.1e-05
+seq_n5000_miss0.01	suite against default	grm.N.bin	identical
+seq_n5000_miss0.01	suite against default	Amin.txt	differs at byte 7
+common_n5000_miss0.001	exact against R	kinship.f64	identical
+common_n5000_miss0.001	exact against R	M.f64	identical
+common_n5000_miss0.001	exact against R	grm.bin	identical
+common_n5000_miss0.001	exact against R	grm.N.bin	identical
+common_n5000_miss0.001	exact against R	grm.id	identical
+common_n5000_miss0.001	exact against R	inbr.f64	identical
+common_n5000_miss0.001	exact against R	pwfst.f64	identical
+common_n5000_miss0.001	exact against R	fst.f64	identical
+common_n5000_miss0.001	default against exact	kinship.f64	identical
+common_n5000_miss0.001	default against exact	M.f64	identical
+common_n5000_miss0.001	suite against default	grm.bin	12502500 of 12502500 floats differ, largest difference 0.000871
+common_n5000_miss0.001	suite against default	grm.N.bin	identical
+common_n5000_miss0.001	suite against default	Amin.txt	differs at byte 6
+common_n5000_miss0.01	exact against R	kinship.f64	identical
+common_n5000_miss0.01	exact against R	M.f64	identical
+common_n5000_miss0.01	exact against R	grm.bin	identical
+common_n5000_miss0.01	exact against R	grm.N.bin	identical
+common_n5000_miss0.01	exact against R	grm.id	identical
+common_n5000_miss0.01	exact against R	inbr.f64	identical
+common_n5000_miss0.01	exact against R	pwfst.f64	identical
+common_n5000_miss0.01	exact against R	fst.f64	identical
+common_n5000_miss0.01	default against exact	kinship.f64	identical
+common_n5000_miss0.01	default against exact	M.f64	identical
+common_n5000_miss0.01	suite against default	grm.bin	12502500 of 12502500 floats differ, largest difference 0.000869
+common_n5000_miss0.01	suite against default	grm.N.bin	identical
+common_n5000_miss0.01	suite against default	Amin.txt	differs at byte 6
+common_n5000_miss0.05	exact against R	kinship.f64	identical
+common_n5000_miss0.05	exact against R	M.f64	identical
+common_n5000_miss0.05	exact against R	grm.bin	identical
+common_n5000_miss0.05	exact against R	grm.N.bin	identical
+common_n5000_miss0.05	exact against R	grm.id	identical
+common_n5000_miss0.05	exact against R	inbr.f64	identical
+common_n5000_miss0.05	exact against R	pwfst.f64	identical
+common_n5000_miss0.05	exact against R	fst.f64	identical
+common_n5000_miss0.05	default against exact	kinship.f64	identical
+common_n5000_miss0.05	default against exact	M.f64	identical
+common_n5000_miss0.05	suite against default	grm.bin	12502500 of 12502500 floats differ, largest difference 0.000831
+common_n5000_miss0.05	suite against default	grm.N.bin	identical
+common_n5000_miss0.05	suite against default	Amin.txt	differs at byte 6

@@ -1,0 +1,7 @@
+id	comparison	file	result
+genome_common_t1	suite against default	grm.bin	5128003 of 5128003 floats differ, largest difference 3.57e-07
+genome_common_t1	suite against default	grm.N.bin	identical
+genome_common_t1	suite against default	Amin.txt	differs at byte 8
+genome_common_t8	suite against default	grm.bin	5128003 of 5128003 floats differ, largest difference 3.57e-07
+genome_common_t8	suite against default	grm.N.bin	identical
+genome_common_t8	suite against default	Amin.txt	differs at byte 8

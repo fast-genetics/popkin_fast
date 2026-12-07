@@ -19,7 +19,7 @@ how to work on this repository.
 * **A few hundred individuals and a few thousand loci in an R session:** popkin itself takes
   a tenth of a second; nothing is gained.
 * **popkin-suite**, the authors' own C++ program for `popkin()`, is fast too: popkin_fast is a
-  few times faster and scales better with threads, and it gives popkin's doubles where
+  few times faster on processors with AVX2 (1.5 times with AVX-512) and scales better with threads, and it gives popkin's doubles where
   popkin-suite gives single precision (its kinship agrees with popkin's to about 1e-6). For
   the matrix in parts on several machines (`--parallel`) and for the eigenvectors
   (`popkinpca`), use popkin-suite.

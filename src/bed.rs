@@ -40,10 +40,19 @@ impl Fileset {
         let n = fam.len();
         if n == 0 { return Err(format!("{prefix}.fam has no individuals")); }
         // the number of loci is the number of lines of the .bim file, as BEDMatrix counts them
-        let bim = read_text(&format!("{prefix}.bim"))?;
-        let mut m = bim.iter().filter(|&&c| c == b'\n').count();
-        if bim.last().is_some_and(|&c| c != b'\n') { m += 1; }
-        drop(bim);
+        // (counted in pieces: the table of a sequenced genome has gigabytes)
+        let bim_path = format!("{prefix}.bim");
+        let mut bim = File::open(&bim_path).map_err(|e| format!("cannot read {bim_path}: {e}"))?;
+        let mut buf = vec![0u8; 1 << 20];
+        let (mut m, mut last) = (0usize, b'\n');
+        loop {
+            let got = bim.read(&mut buf).map_err(|e| format!("cannot read {bim_path}: {e}"))?;
+            if got == 0 { break; }
+            m += buf[..got].iter().filter(|&&c| c == b'\n').count();
+            last = buf[got - 1];
+        }
+        if last != b'\n' { m += 1; }
+        drop(buf);
         let bpl = n.div_ceil(4);
         let path = format!("{prefix}.bed");
         let mut bed = File::open(&path).map_err(|e| format!("cannot read {path}: {e}"))?;

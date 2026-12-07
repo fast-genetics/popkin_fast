@@ -23,8 +23,7 @@ const HELP: &str = "popkin_fast: kinship and FST for arbitrary population struct
       --no-grm               with --f64: do not write the GRM files
       --exact                popkin 1.3.23 exactly, its two stops included (see the README)
       --overwrite            replace output files that exist
-      --simd <level>         plain, popcnt, avx2 or avx512 (same results; default: the best of this machine up to
-                             avx2. avx512 is faster where the processor has it, and is chosen only on request)
+      --simd <level>         plain, popcnt, avx2 or avx512 (default: the best of this machine; same results)
       --plain                no shortcut and no vector instructions (same results; for checking)
 
   On a kinship matrix in a file of doubles (<out>.kinship.f64), each with -k <file>:

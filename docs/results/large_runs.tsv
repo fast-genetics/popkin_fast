@@ -1,0 +1,9 @@
+id	individuals	loci	estimator	labels	program	threads	wall_s	cpu_s	peak_mb	exit
+common_n100000_t16	100000	100000	rom	common_n100000.labs.txt	default	16	309.15	4267.43	31643	0
+common_n100000_suite_t16	100000	10000	rom	common_n100000.labs.txt	default	16	86.18	811.87	31621	0
+common_n100000_suite_t16	100000	10000	rom	common_n100000.labs.txt	suite	16	258.73	1060.59	38183	0
+seq_n100000_t16	100000	100000	rom	seq_n100000.labs.txt	default	16	124.55	1344.09	31614	0
+seq_n100000_suite_t16	100000	10000	rom	seq_n100000.labs.txt	default	16	63.55	507.21	31615	0
+seq_n100000_suite_t16	100000	10000	rom	seq_n100000.labs.txt	suite	16	189.34	587.59	38183	0
+common_n100000_miss_t16	100000	100000	rom	common_n100000_miss0.005.labs.txt	default	16	304.54	4195.91	50720	0
+common_n200000_t16	200000	100000	rom	common_n200000.labs.txt	default	16	1194.63	16610.41	125473	0

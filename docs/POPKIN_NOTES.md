@@ -110,9 +110,34 @@ message. This is the one place where `--exact` does not give popkin's message.
 ## popkin-suite
 
 The authors' C++ program computes the same estimator in single precision. Its counts are
-exact (up to 16.7 million per pair, so up to about 8 million loci), and its `M` file is
-identical to popkin's and to popkin_fast's on everything that was compared. Its kinship
-values differ from popkin's by up to a few 1e-6: the division and, with labels, the means of
-`A` over subpopulations are done in floats. `.Amin.txt` (six digits) can differ in its last
-digit for the same reason. popkin_fast writes the floats that R's doubles round to, which is
-what `genio::write_grm` writes for popkin's matrix.
+exact (up to 16.7 million per pair, so up to about 8 million loci), and its `M` file was
+identical to popkin's and to popkin_fast's in every run that was compared. Its kinship values
+are not popkin's:
+
+* **Without labels** they agree with popkin's to single precision (the largest difference on
+  chromosome 20 of 1000 Genomes, 3,202 people: 7e-8).
+* **With labels the difference grows with the size of the subpopulations.** The minimum is
+  the largest mean of the counts over a pair of subpopulations, and popkin-suite adds the
+  counts of all pairs of a block into one `float` (`Amin_labs` in `src/popkin_core.cpp`). A
+  float holds 24 bits: once the sum is some millions of times a typical count, adding one more
+  count rounds it, and in the end hardly changes the sum. The mean comes out too small, and
+  since every kinship value is `1 - A / A_min`, all of them shift. Measured against
+  popkin_fast (which is identical to popkin wherever popkin could be run, up to 20,000
+  individuals):
+
+  | Individuals | Largest subpopulation | Largest difference in kinship |
+  |---:|---:|---:|
+  | 3,202 (1000 Genomes, 26 populations) | 179 | 2e-6 |
+  | 3,202 (1000 Genomes, 5 superpopulations) | 893 | 1e-4 |
+  | 10,000 (simulated, 10 subpopulations) | 1,000 | 0.003 to 0.006 |
+  | 20,000 | 2,000 | 0.02 |
+  | 100,000 | 10,000 | 0.1 to 0.28 |
+
+  A kinship of 0.25 is a parent and child, so at 100,000 individuals with labels the values
+  are not usable. `.Amin.txt` shows it: its six digits differ from popkin's from a few
+  thousand individuals on. Running popkin-suite without labels avoids the sum (the minimum is
+  then the largest single count, which is exact), at the price of the estimate the labels
+  are there to improve.
+
+popkin_fast writes the floats that R's doubles round to, which is what `genio::write_grm`
+writes for popkin's matrix.

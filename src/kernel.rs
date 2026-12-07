@@ -29,11 +29,9 @@ impl Level {
             _ => false,
         }
     }
-    /// The level used when none is asked for: the fastest of this machine up to AVX2.
-    /// AVX-512 (`--simd avx512`) is not chosen by itself yet: the campaigns ran on machines
-    /// without it, so it has only the unit test below and `selftest` behind it.
+    /// The fastest level of this machine.
     pub fn best() -> Level {
-        for l in [Level::Avx2, Level::Popcnt] { if l.available() { return l; } }
+        for l in [Level::Avx512, Level::Avx2, Level::Popcnt] { if l.available() { return l; } }
         Level::Plain
     }
 }
