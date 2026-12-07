@@ -1,0 +1,20 @@
+[package]
+name = "popkin_fast"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Kinship and FST for arbitrary population structure: the numbers of the R package popkin, much faster"
+repository = "https://github.com/fast-genetics/popkin_fast"
+
+[dependencies]
+fast_base = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.10.0" }
+fast_rstats = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.10.0" }
+fast_rlib = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.10.0" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+
+[profile.test]
+opt-level = 2

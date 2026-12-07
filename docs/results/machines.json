@@ -1,0 +1,33 @@
+{
+ "public": {
+  "processor": "AMD Zen 3 (EPYC Milan; cpuid family 25, model 1), AVX2",
+  "cores": 4,
+  "cloud": "Google Cloud",
+  "region": "eu-west"
+ },
+ "scale": {
+  "processor": "AMD Zen 3 (EPYC Milan; cpuid family 25, model 1), AVX2",
+  "cores": 8,
+  "cloud": "Azure",
+  "region": "ap-northeast"
+ },
+ "large": {
+  "processor": "AMD Zen 3 (EPYC Milan; cpuid family 25, model 1), AVX2",
+  "cores": 16,
+  "cloud": "Azure",
+  "region": "us-west"
+ },
+ "genome": {
+  "processor": "AMD Zen 3 (EPYC Milan; cpuid family 25, model 1), AVX2",
+  "cores": 8,
+  "cloud": "Azure",
+  "region": "us-west"
+ },
+ "genome_avx512": {
+  "processor": "AMD Zen 4 (EPYC Genoa; cpuid family 25, model 17), AVX-512",
+  "cores": 8,
+  "cloud": "Azure",
+  "region": "us-east",
+  "note": "the container the whole-genome campaign was restarted in by the cloud; one run was repeated there before it was stopped"
+ }
+}

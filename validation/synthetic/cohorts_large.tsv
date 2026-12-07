@@ -1,0 +1,6 @@
+# the simulated cohorts of population size
+name	n	m	spectrum	missing
+common_n100000	100000	100000	common	0
+seq_n100000	100000	100000	sequencing	0
+common_n100000_miss0.005	100000	100000	common	0.005
+common_n200000	200000	100000	common	0

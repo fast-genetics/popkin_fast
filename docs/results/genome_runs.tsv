@@ -1,0 +1,8 @@
+id	individuals	loci	estimator	labels	program	threads	wall_s	cpu_s	peak_mb	exit
+genome_common_t1	3202	20548664	rom	common_genome.pop.txt	default	1	440.51	433.67	745	0
+genome_common_t1	3202	20548664	rom	common_genome.pop.txt	suite	1	1957.95	1927.13	46	0
+genome_common_t8	3202	20548664	rom	common_genome.pop.txt	default	8	140.38	656.10	745	0
+genome_common_t8	3202	20548664	rom	common_genome.pop.txt	suite	8	601.64	4721.42	47	0
+genome_wgs_t1	3202	70682995	rom	wgs_genome.pop.txt	default	1	584.85	575.16	2328	0
+genome_wgs_t8	3202	70682995	rom	wgs_genome.pop.txt	default	8	245.06	1046.12	2328	0
+genome_wgs_t8	3202	70682995	rom	wgs_genome.pop.txt	suite	8	1668.17	13108.17	47	130

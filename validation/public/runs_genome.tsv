@@ -1,0 +1,6 @@
+# the 22 chromosomes as one fileset, common variants and every variant: popkin_fast and popkin-suite (popkin in R would need days), each run alone
+id	bfile	labs	estimator	loci	programs	threads
+genome_common_t1	common_genome	common_genome.pop.txt	rom	all	default,suite	1
+genome_common_t8	common_genome	common_genome.pop.txt	rom	all	default,suite	8
+genome_wgs_t1	wgs_genome	wgs_genome.pop.txt	rom	all	default	1
+genome_wgs_t8	wgs_genome	wgs_genome.pop.txt	rom	all	default,suite	8

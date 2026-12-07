@@ -1,0 +1,24 @@
+# scaling with the number of individuals, of loci and with missing genotypes: one thread each, side by side
+id	bfile	labs	estimator	loci	programs	threads
+common_n1000	common_n1000	common_n1000.labs.txt	rom	all	R,exact,default,suite	1
+common_n2000	common_n2000	common_n2000.labs.txt	rom	all	R,exact,default,suite	1
+common_n5000	common_n5000	common_n5000.labs.txt	rom	all	R,exact,default,suite	1
+common_n10000	common_n10000	common_n10000.labs.txt	rom	all	default,suite	1
+common_n10000_R	common_n10000	common_n10000.labs.txt	rom	10000	R,exact	1
+common_n20000	common_n20000	common_n20000.labs.txt	rom	all	default,suite	1
+common_n20000_R	common_n20000	common_n20000.labs.txt	rom	2000	R,exact	1
+seq_n1000	seq_n1000	seq_n1000.labs.txt	rom	all	R,exact,default,suite	1
+seq_n2000	seq_n2000	seq_n2000.labs.txt	rom	all	R,exact,default,suite	1
+seq_n5000	seq_n5000	seq_n5000.labs.txt	rom	all	R,exact,default,suite	1
+seq_n10000	seq_n10000	seq_n10000.labs.txt	rom	all	default,suite	1
+seq_n10000_R	seq_n10000	seq_n10000.labs.txt	rom	10000	R,exact	1
+seq_n20000	seq_n20000	seq_n20000.labs.txt	rom	all	default,suite	1
+seq_n20000_R	seq_n20000	seq_n20000.labs.txt	rom	2000	R,exact	1
+seq_n5000_m10k	seq_n5000_m10k	seq_n5000_m10k.labs.txt	rom	all	R,exact,default,suite	1
+seq_n5000_m1M	seq_n5000_m1M	seq_n5000_m1M.labs.txt	rom	all	default,suite	1
+common_n5000_miss0.001	common_n5000_miss0.001	common_n5000_miss0.001.labs.txt	rom	all	R,exact,default,suite	1
+common_n5000_miss0.01	common_n5000_miss0.01	common_n5000_miss0.01.labs.txt	rom	all	R,exact,default,suite	1
+common_n5000_miss0.05	common_n5000_miss0.05	common_n5000_miss0.05.labs.txt	rom	all	R,exact,default,suite	1
+seq_n5000_miss0.01	seq_n5000_miss0.01	seq_n5000_miss0.01.labs.txt	rom	all	R,exact,default,suite	1
+common_n5000_mor	common_n5000	common_n5000.labs.txt	mor	20000	R,exact,default	1
+common_n5000_miss0.01_mor	common_n5000_miss0.01	common_n5000_miss0.01.labs.txt	mor	20000	R,exact,default	1

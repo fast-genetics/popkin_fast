@@ -1,0 +1,73 @@
+# Apptainer / Singularity image of the originals that popkin_fast is compared with:
+#   popkin 1.3.23 (CRAN, Alejandro Ochoa and John D. Storey; pure R) in R 4.3.3 of Ubuntu 24.04
+#   with the reference BLAS and LAPACK 3.12.0 and glibc 2.39, reading genotypes through
+#   BEDMatrix 2.0.4; genio 1.1.2 writes its matrices as GCTA's GRM files;
+#   popkin-suite (OchoaLab, commit 040f63a of 11 March 2026), the authors' C++ program, built
+#   with its own flags (g++ -O3 -fopenmp -mavx2).
+# bnpsd, simfam and plink2 are only used to make and to cut test data. OpenBLAS comes in with
+# plink2; R is switched back to the reference BLAS below, and the validation scripts use
+# OpenBLAS only where they say so (LD_LIBRARY_PATH=/opt/openblas).
+#   apptainer build popkin_original.sif container/original/popkin_original.def     (no root needed)
+#   apptainer exec popkin_original.sif Rscript -e 'library(popkin); packageVersion("popkin")'
+Bootstrap: docker
+From: ubuntu:24.04
+
+%post
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends r-base-core r-base-dev ca-certificates curl python3-minimal python3-numpy time \
+        r-cran-rcpp r-cran-rcolorbrewer r-cran-ape r-cran-readr r-cran-tibble r-cran-dplyr r-cran-nnls r-cran-optparse r-cran-rspectra \
+        g++ make libeigen3-dev plink2 libopenblas0-pthread
+    # R uses the reference BLAS and LAPACK, whatever else is installed
+    update-alternatives --set libblas.so.3-x86_64-linux-gnu /usr/lib/x86_64-linux-gnu/blas/libblas.so.3
+    update-alternatives --set liblapack.so.3-x86_64-linux-gnu /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3
+    mkdir -p /opt/openblas
+    ln -s /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 /usr/lib/x86_64-linux-gnu/openblas-pthread/liblapack.so.3 /opt/openblas/
+    mkdir -p /opt/build && cd /opt/build
+    get () { curl -sSfL -o "$2" "https://cran.r-project.org/src/contrib/$1" || curl -sSfL -o "$2" "https://cran.r-project.org/src/contrib/Archive/${1%%_*}/$1"; }
+    get popkin_1.3.23.tar.gz popkin.tar.gz
+    get crochet_2.3.0.tar.gz crochet.tar.gz
+    get BEDMatrix_2.0.4.tar.gz BEDMatrix.tar.gz
+    get genio_1.1.2.tar.gz genio.tar.gz
+    get bnpsd_1.3.13.tar.gz bnpsd.tar.gz
+    get simfam_1.1.6.tar.gz simfam.tar.gz
+    curl -sSfL -o suite.tar.gz https://github.com/OchoaLab/popkin-suite/archive/040f63a1026e09e0a01fd4ac6e0c5aca5a05535d.tar.gz
+    sha256sum -c - <<SUMS
+c5afba09979b4b23f4544bab71ee5b9a005667a8600d2650035f99c48e92941f  popkin.tar.gz
+d843444bec547a6c691631931bc68b47c1572bc8935242c992d982cd8c53727f  crochet.tar.gz
+53944ba9290d57525fd75751f575a882edc432183495bed15e5476499e82b337  BEDMatrix.tar.gz
+f4ad6737a9f5cdfea8ac4f9ed8df33fac3c01b15d75e6c71ebceee8ab647fd47  genio.tar.gz
+5487b6366a3ff4f3275996c30ed4c672ba6e352d6dfee999a7ef8ac2cad7cb72  bnpsd.tar.gz
+82b1780b8aa510d84888c1602cca179b9fbb4334c890dcbbca184983b94b6f3b  simfam.tar.gz
+98e489d7cc66eaafe4f9bdbe012f6de5f6cedc0abb702ef0d3ce92573611b837  suite.tar.gz
+SUMS
+    for p in popkin crochet BEDMatrix genio bnpsd simfam; do R CMD INSTALL --no-docs $p.tar.gz; done
+    # popkin-suite: the program `popkin` only (popkinpca needs Spectra and is not compared), with the
+    # flags of its Makefile; its own prebuilt binary is removed first
+    mkdir -p /opt/popkin-suite && tar -xzf suite.tar.gz -C /opt/popkin-suite --strip-components=1
+    cd /opt/popkin-suite && rm -f build/* src/*.o
+    make build/popkin build/diff_grm CXXFLAGS="-std=c++20 -O3 -fopenmp -mavx2 -Wall -Wextra -g -I/usr/include/eigen3/"
+    ln -s /opt/popkin-suite/build/popkin /usr/local/bin/popkin_suite
+    ln -s /opt/popkin-suite/build/diff_grm /usr/local/bin/diff_grm
+    # the R source of popkin stays in the image for the notes
+    mkdir -p /opt/popkin && tar -xzf /opt/build/popkin.tar.gz -C /opt/popkin --strip-components=1
+    rm -rf /opt/build
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
+%environment
+    export LC_ALL=C.UTF-8
+    # no package from the home directory of whoever runs the image (Apptainer mounts it)
+    export R_LIBS_USER=/nonexistent
+    export OMP_NUM_THREADS=1
+
+%test
+    Rscript -e 'stopifnot(packageVersion("popkin") == "1.3.23", getRversion() == "4.3.3", packageVersion("BEDMatrix") == "2.0.4", packageVersion("genio") == "1.1.2", grepl("/blas/libblas", extSoftVersion()[["BLAS"]]), grepl("/lapack/liblapack", La_library()))'
+    popkin_suite -h > /dev/null
+    plink2 --version
+
+%runscript
+    exec Rscript "$@"
+
+%help
+    popkin 1.3.23 (Alejandro Ochoa and John D. Storey) in R 4.3.3 with the reference BLAS, and the
+    authors' C++ popkin-suite: the originals whose results popkin_fast reproduces and is timed against.
