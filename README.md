@@ -23,6 +23,8 @@ numbers from bits instead of multiplying matrices of doubles. The authors' own C
 popkin_fast is 3 to 12 times faster again on the processors used here (1.5 times on one with AVX-512) and returns popkin's doubles. For a few
 hundred individuals in an R session, popkin itself is fine.
 
+It covers `popkin()` and the functions on a kinship matrix, not the plots, `n_eff()` or `popkin_af()`: [what is here and what is not](AGENTS.md#what-of-the-original-is-here-and-what-is-not).
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/speedup-dark.svg">
   <img alt="CPU time of popkin in R, popkin-suite and popkin_fast on 1000 Genomes data: chromosome 22 with common variants: 24 min, 24.8 s, 5.76 s; chromosome 22 with every variant: 82 min, 84.2 s, 7.02 s; 633 Europeans, every variant: 98.8 s, 1.71 s, 0.43 s; mean_of_ratios: 277 s, not run, 41.7 s" src="docs/img/speedup-light.svg" width="760">

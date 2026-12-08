@@ -7,6 +7,29 @@ how to work on this repository.
 
 # Part 1: using the tool
 
+## What of the original is here, and what is not
+
+popkin_fast is not all of the R package popkin 1.3.23, and not all of popkin-suite. It covers
+the kinship matrix and the numbers computed from it.
+
+| Here | As |
+|---|---|
+| `popkin()`, both estimators, from a PLINK fileset | `popkin`, `popkin_fast()` in R |
+| `inbr()`, `inbr_diag()`, `fst()`, `pwfst()`, `mean_kinship()`, `rescale_popkin()`, `avg_kinship_subpops()`, `popkin_A_min_subpops()`, `weights_subpops()` | the commands of those names |
+| The GRM files and the options `-i -o -l -s -c -d -t` of popkin-suite | `popkin` |
+
+| Not here | Why |
+|---|---|
+| The plots | presentation; popkin's own work on the result |
+| `n_eff()`, `popkin_af()` | not ported so far |
+| Genotypes given as an R function | not ported so far; a fileset, a BEDMatrix or a matrix is read |
+| popkin-suite's `--parallel` (the matrix in parts) and `popkinpca` | not ported so far; use popkin-suite |
+
+To have a part added, look first whether it is listed here, then propose it in an issue of
+[fast-genetics/skills](https://github.com/fast-genetics/skills/issues) that names this tool: a part
+of popkin is added to this tool, not made as a new one. The method is the
+[`extend-tool` skill](https://github.com/fast-genetics/skills/blob/main/plugins/fast-genetics/skills/extend-tool/SKILL.md).
+
 ## When to use it, and when popkin is fine
 
 * **A genotype file of a real study** (thousands of individuals, hundreds of thousands to
