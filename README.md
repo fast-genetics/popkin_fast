@@ -246,9 +246,7 @@ popkin is the work of Alejandro Ochoa and John D. Storey. Please cite their pape
 * Ochoa A, Storey JD (2021). [Estimating FST and kinship for arbitrary population
   structures](https://doi.org/10.1371/journal.pgen.1009241). *PLoS Genetics* 17:e1009241.
 
-In your methods, also say that you used popkin_fast, which version, and whether you ran it
-with `--exact`. A sentence to copy; change the version to the one you ran
-(`popkin_fast --version`).
+A sentence to copy if you have used popkin_fast:
 
 **With `--exact`:**
 
