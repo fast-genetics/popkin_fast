@@ -229,11 +229,6 @@ More sizes, the number of loci, threads and memory: [docs/BENCHMARKS.md](docs/BE
 | Other code followed | BEDMatrix 2.0.4 (MIT) for how genotypes are read, genio 1.1.2 (GPL-3) for the GRM files, R 4.3.3 (GPL-2 or later) through fast_core (notices in [THIRD_PARTY.md](THIRD_PARTY.md)) |
 | Licence of popkin_fast | GPL-3.0-or-later |
 
-The method is the kinship and FST estimator of Ochoa and Storey; please cite their paper, not
-this repository:
-
-* Ochoa A, Storey JD. Estimating FST and kinship for arbitrary population structures. PLoS Genetics 17(1): e1009241 (2021). https://doi.org/10.1371/journal.pgen.1009241
-
 ## More
 
 - [AGENTS.md](AGENTS.md): every command and option, compact, for people, scripts and AI agents, and how to work on this repository
@@ -243,3 +238,20 @@ this repository:
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to report a result that differs from the original, and how to contribute
 
 Written by Claude (Anthropic's AI model) under the direction of nickhir.
+
+## How to cite
+
+popkin is the work of Alejandro Ochoa and John D. Storey. Please cite their paper:
+
+* Ochoa A, Storey JD (2021). [Estimating FST and kinship for arbitrary population
+  structures](https://doi.org/10.1371/journal.pgen.1009241). *PLoS Genetics* 17:e1009241.
+
+A sentence to copy if you have used popkin_fast:
+
+**With `--exact`:**
+
+> Kinship and FST were estimated with popkin ([Ochoa and Storey, 2021](https://doi.org/10.1371/journal.pgen.1009241)) using popkin_fast v0.1.0, a reimplementation of popkin 1.3.23 that, run with `--exact` as here, reproduces its results exactly.
+
+**Without `--exact` (the default mode):**
+
+> Kinship and FST were estimated with popkin ([Ochoa and Storey, 2021](https://doi.org/10.1371/journal.pgen.1009241)) using popkin_fast v0.1.0, a reimplementation of popkin 1.3.23 that, in the default mode used here, gives the results of popkin apart from three documented corrections, which concern loci without any observed genotype or alone in a chunk, where popkin stops or returns NA.
