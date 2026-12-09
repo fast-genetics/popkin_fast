@@ -209,6 +209,12 @@ R's own arithmetic comes from [fast_core](https://github.com/fast-genetics/fast_
   test --release`, and for `src/popkin.rs`, `src/kernel.rs`, `src/mor.rs` and `src/bed.rs` the
   public campaign (`docs/VALIDATION.md`, "Running it"). The exact mode must stay identical;
   do not loosen a comparison.
+* **Raising the tag of a shared crate** (`fast_core`) is not a change to a code path that affects
+  results: a released routine there never changes a bit, and that repository's CI holds it
+  to that. It comes with the bundled key (`cargo test --release`), which CI runs on the pull request, and
+  with nothing more; the public campaign is for changes to the code of this repository.
+  The pull request is opened by the crate's release, and says whether a routine used here
+  was rewritten: then see [CONTRIBUTING.md, "Raising a pin"](https://github.com/fast-genetics/skills/blob/main/CONTRIBUTING.md#raising-a-pin).
 * **The default estimator is integer arithmetic:** any kernel that counts the same pairs
   gives the same bits, so a faster kernel belongs to both modes. Add it as a level or a
   switch that `--plain` turns off, and to the loops of `tests/key.rs` and of the unit test in
