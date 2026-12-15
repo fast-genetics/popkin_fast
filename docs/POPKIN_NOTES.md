@@ -56,10 +56,12 @@ The seven issues of the repository were read; one, #6, is error 1.
 |---|---|
 | 1. A locus without any observed genotype stops popkin | already reported by others: StoreyLab/popkin#6 |
 | 2. One locus left in a chunk stops popkin | not reported: a stop |
-| 3. With `mean_of_ratios`, a whole matrix of NA | report |
+| 3. With `mean_of_ratios`, a whole matrix of NA | reported: <https://github.com/StoreyLab/popkin/issues/8> |
 
-The rule is in the port-tool skill (`references/UPSTREAM_REPORT.md`). Reports are filed by a
-maintainer of fast-genetics; a filed report changes its mark to `reported: <link>`.
+The rule is in the port-tool skill (`references/UPSTREAM_REPORT.md`). Error 3 was reported on
+15 December 2026, from a maintainer's account, after the maintainer approved it. Its suggested
+fix (a locus without data dropped with the fixed loci) also ends the stop of error 1, and the
+report says so.
 
 ## Errors of popkin that are fixed here
 
@@ -111,7 +113,8 @@ In the case of error 1 where popkin runs (a fixed locus in the same chunk), the 
 the weight NA, `crossprod((!is.na(Xi)) * Vi)` is NA in every element, and so are `A` and the
 kinship matrix (bundled case `allna_withfixed_mor`). popkin_fast drops the locus.
 
-**Upstream:** report. A matrix of NA returned without a stop or a warning, through a
+**Upstream:** reported: <https://github.com/StoreyLab/popkin/issues/8> (15 December 2026).
+A matrix of NA returned without a stop or a warning, through a
 documented option (rule 1). StoreyLab/popkin#6 is about the stop of error 1 on the default
 estimator and does not name this; the report links it. The lines are unchanged on the default
 branch.
