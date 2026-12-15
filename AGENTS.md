@@ -225,7 +225,9 @@ R's own arithmetic comes from [fast_core](https://github.com/fast-genetics/fast_
 * **A correction** (a place where popkin stops or returns NA and should not) goes into the
   default mode only, is recorded by `Chunks` and reported in a `Note:` line, has its case in
   `tests/key/make_key.R` and its paragraph in `docs/POPKIN_NOTES.md` and in the README's
-  folded section.
+  folded section. Every error written down in `docs/POPKIN_NOTES.md`, corrected or not,
+  gets its **Upstream:** line there (report it to popkin's maintainers or not, and why), by
+  the rule of the `port-tool` skill, step 7; no agent files a report on its own.
 * **Never call `f64::exp`, `ln`, `powf` or another function of the system's maths library in
   code that produces results** (`sqrt` is exact and allowed). Use fast_core's; a function
   that is missing there is added there, with its own answer key.

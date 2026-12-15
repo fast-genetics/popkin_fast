@@ -46,6 +46,23 @@ estimator this changes nothing; with `mean_of_ratios` it changes last digits, so
 individuals' names if some chunk had a missing genotype (it is then a sum with a cross
 product, which has names) and no names otherwise. `popkin_fast()` in R reproduces this.
 
+## What is reported to popkin's maintainers
+
+Checked on 14 December 2026: the head of StoreyLab/popkin is `a5d45b5` (27 January 2026),
+version 1.3.25.9000; the release on CRAN is 1.3.23 (7 January 2023), the version pinned here.
+The seven issues of the repository were read; one, #6, is error 1.
+
+| Error | Mark |
+|---|---|
+| 1. A locus without any observed genotype stops popkin | already reported by others: StoreyLab/popkin#6 |
+| 2. One locus left in a chunk stops popkin | not reported: a stop |
+| 3. With `mean_of_ratios`, a whole matrix of NA | reported: <https://github.com/StoreyLab/popkin/issues/8> |
+
+The rule is in the port-tool skill (`references/UPSTREAM_REPORT.md`). Error 3 was reported on
+15 December 2026, from a maintainer's account, after the maintainer approved it. Its suggested
+fix (a locus without data dropped with the fixed loci) also ends the stop of error 1, and the
+report says so.
+
 ## Errors of popkin that are fixed here
 
 The default mode of popkin_fast gives a result in these three cases and says so in a `Note:`
@@ -69,6 +86,11 @@ like a fixed one, which gives that same result in both cases.
 Such loci are easy to get: a variant table cut to a subset of the individuals, or a merge of
 two genotyping arrays.
 
+**Upstream:** already reported by others: StoreyLab/popkin#6 (November 2023, open), with this
+message; popkin's maintainer named the cause there (a locus with every value missing) and
+advised filtering. Not reported again. The lines are unchanged on the default branch
+(`a5d45b5`, version 1.3.25.9000).
+
 ### 2. One locus left in a chunk stops popkin
 
 `R/popkin_A.R`: `Xi <- Xi[indexes_not_fixed, ]` has no `drop = FALSE`. When a chunk has
@@ -82,11 +104,20 @@ The bundled cases `oneleft_rom` (1,002 loci: the last chunk has two, one of them
 chunk when the number of loci is just above a multiple of 1,000, or a chunk of rare variants
 in a small sample. popkin_fast takes the locus like every other.
 
+**Upstream:** not reported: a stop, with R's message; no wrong number is returned. The line
+is unchanged on the default branch.
+
 ### 3. With `mean_of_ratios`, a locus without genotypes can turn the whole matrix to NA
 
 In the case of error 1 where popkin runs (a fixed locus in the same chunk), the row of NA has
 the weight NA, `crossprod((!is.na(Xi)) * Vi)` is NA in every element, and so are `A` and the
 kinship matrix (bundled case `allna_withfixed_mor`). popkin_fast drops the locus.
+
+**Upstream:** reported: <https://github.com/StoreyLab/popkin/issues/8> (15 December 2026).
+A matrix of NA returned without a stop or a warning, through a
+documented option (rule 1). StoreyLab/popkin#6 is about the stop of error 1 on the default
+estimator and does not name this; the report links it. The lines are unchanged on the default
+branch.
 
 ## What is odd but intended, and reproduced in both modes
 
