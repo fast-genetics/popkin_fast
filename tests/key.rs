@@ -11,7 +11,6 @@ fn root() -> String { format!("{}/tests/key/cases", env!("CARGO_MANIFEST_DIR")) 
 fn bits(x: &[f64]) -> Vec<u64> { x.iter().map(|v| v.to_bits()).collect() }
 
 fn same(case: &str, what: &str, got: &[f64], file: &str, fails: &mut Vec<String>) {
-    if !Path::new(file).exists() { return; }
     let want = io::read_f64(file).unwrap();
     if got.len() != want.len() { fails.push(format!("{case} {what}: {} numbers, the key has {}", got.len(), want.len())); return; }
     let (g, w) = (bits(got), bits(&want));
@@ -21,15 +20,23 @@ fn same(case: &str, what: &str, got: &[f64], file: &str, fails: &mut Vec<String>
     }
 }
 
-struct Case { name: String, dir: String, mor: bool, chunk: usize, labs: Option<Vec<String>>, subset: Option<Vec<usize>> }
+struct Case { name: String, dir: String, mor: bool, chunk: usize, big: bool, labs: Option<Vec<String>>, subset: Option<Vec<usize>> }
 
 fn cases() -> Vec<Case> {
-    io::read_lines(&format!("{}/CASES", root())).unwrap().into_iter().filter(|l| !l.is_empty()).map(|name| {
+    let cases: Vec<Case> = io::read_lines(&format!("{}/CASES", root())).unwrap().into_iter().filter(|l| !l.is_empty()).map(|name| {
         let dir = format!("{}/{name}", root());
         let cfg: std::collections::HashMap<String, String> = io::read_lines(&format!("{dir}/case.tsv")).unwrap().iter().filter_map(|l| l.split_once('\t').map(|(a, b)| (a.to_string(), b.to_string()))).collect();
         let opt = |f: &str| { let p = format!("{dir}/{f}"); Path::new(&p).exists().then(|| io::read_lines(&p).unwrap()) };
-        Case { mor: cfg["mor"] == "1", chunk: cfg["chunk"].parse().unwrap(), labs: opt("labs.txt"), subset: opt("subset.txt").map(|v| v.iter().map(|s| s.parse().unwrap()).collect()), name, dir }
-    }).collect()
+        Case { big: cfg["big"] == "1", mor: cfg["mor"] == "1", chunk: cfg["chunk"].parse().unwrap(), labs: opt("labs.txt"), subset: opt("subset.txt").map(|v| v.iter().map(|s| s.parse().unwrap()).collect()), name, dir }
+    }).collect();
+    // The key's case.tsv records big, but not the optional inputs. Check
+    // coverage against make_key.R so that losing a file cannot remove a test.
+    let names: std::collections::HashSet<_> = cases.iter().map(|c| &c.name).collect();
+    assert_eq!(names.len(), cases.len(), "duplicate entry in CASES");
+    assert!(cases.len() >= 70, "incomplete CASES");
+    assert!(cases.iter().filter(|c| c.labs.is_some()).count() >= 59, "missing labels");
+    assert!(cases.iter().filter(|c| c.subset.is_some()).count() >= 7, "missing subset");
+    cases
 }
 
 /// What the tool returns for a case: the estimate and A_min, or the message it stops with.
@@ -56,20 +63,21 @@ fn check_case(c: &Case, opts: &Opts, fails: &mut Vec<String>) {
     let k = est.kinship_sq(a_min);
     same(&tag, "kinship", &k.d, &format!("{d}/kinship.f64"), fails);
     same(&tag, "M", &est.m_sq().d, &format!("{d}/M.f64"), fails);
-    same(&tag, "A", &est.a_sq().d, &format!("{d}/A.f64"), fails);
+    if !c.big { same(&tag, "A", &est.a_sq().d, &format!("{d}/A.f64"), fails); }
     let names = io::read_lines(&format!("{d}/scalars.names")).unwrap();
     let vals = io::read_f64(&format!("{d}/scalars.f64")).unwrap();
+    assert_eq!(names.len(), vals.len(), "{tag}: scalar names and values");
     let want = |name: &str| names.iter().position(|n| n == name).map(|i| vals[i]);
     let sfails = std::cell::RefCell::new(Vec::<String>::new());
     let scalar = |name: &str, got: Result<f64, String>| {
         match (want(name), got) {
             (Some(w), Ok(g)) => if w.to_bits() != g.to_bits() { sfails.borrow_mut().push(format!("{tag} {name}: {g:e} ({:#x}) against {w:e} ({:#x})", g.to_bits(), w.to_bits())) },
             (Some(_), Err(e)) => sfails.borrow_mut().push(format!("{tag} {name}: stops with \"{e}\"")),
-            (None, _) => {}
+            (None, _) => sfails.borrow_mut().push(format!("{tag}: missing scalar {name}")),
         }
     };
     scalar("A_min", Ok(a_min));
-    if !Path::new(&format!("{d}/inbr.f64")).exists() { fails.append(&mut sfails.borrow_mut()); return; }   // a large case: the matrices only
+    if c.big { fails.append(&mut sfails.borrow_mut()); return; }   // a large case: the matrices only
     let t = opts.threads;
     let vec_or = |r: Result<Vec<f64>, String>| r.unwrap_or_default();
     same(&tag, "inbr", &vec_or(stats::inbr(&k)), &format!("{d}/inbr.f64"), fails);
@@ -113,7 +121,6 @@ fn exact_mode_is_popkin() {
     let mut fails = Vec::new();
     let mut n = 0;
     for c in cases() {
-        if c.mor && std::env::var("POPKIN_FAST_SKIP_MOR").is_ok() { continue; }
         for level in [Level::Plain, Level::Popcnt, Level::Avx2, Level::Avx512] {
             if !level.available() { continue; }
             for threads in [1, 3] {
@@ -145,10 +152,9 @@ fn grm_files_are_those_of_genio() {
     let mut n = 0;
     for c in cases() {
         let d = &c.dir;
-        if !Path::new(&format!("{d}/grm.grm.bin")).exists() { continue; }
+        if c.big || Path::new(&format!("{d}/error.txt")).is_file() { continue; }
         let t = tmp(&c.name);
         for (tag, coanc, double) in [("grm", false, false), ("grm_coanc", true, false), ("grm_double", false, true)] {
-            if !Path::new(&format!("{d}/{tag}.grm.bin")).exists() { continue; }
             let mut job = popkin_fast::run::Job::new(&format!("{d}/in"), &format!("{t}/{tag}"));
             job.labs = c.labs.as_ref().map(|_| format!("{d}/labs.txt"));
             job.subset = c.subset.as_ref().map(|_| format!("{d}/subset.txt"));
@@ -171,7 +177,7 @@ fn grm_files_are_those_of_genio() {
     println!("{n} sets of GRM files");
     for f in fails.iter().take(40) { println!("{f}"); }
     assert!(fails.is_empty(), "{} differences", fails.len());
-    assert!(n > 100);
+    assert!(n >= 165, "incomplete GRM coverage");
 }
 
 /// The default mode gives the exact mode's numbers wherever popkin gives numbers, and a finite

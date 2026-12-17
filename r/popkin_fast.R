@@ -12,7 +12,6 @@
 #
 # Needs the program popkin_fast on the PATH, or its path in `program` or in
 # options(popkin_fast.program = ). Base R only; BEDMatrix is not needed.
-# `mem_factor` and `mem_lim` are accepted and not used: the program needs no such limit.
 
 popkin_fast <- function(X, subpops = NULL, n = NA, loci_on_cols = FALSE, mean_of_ratios = FALSE,
                         mem_factor = 0.7, mem_lim = NA, want_M = FALSE, m_chunk_max = 1000,
@@ -35,18 +34,25 @@ popkin_fast <- function(X, subpops = NULL, n = NA, loci_on_cols = FALSE, mean_of
         fam <- utils::read.table(paste0(bfile, ".fam"), colClasses = "character", comment.char = "", quote = "")
         names_X <- paste0(fam[[1L]], "_", fam[[2L]])   # the names BEDMatrix(path) gives
         n2 <- length(names_X)
+        # A variant-major BED stores four genotypes per byte after its header.
+        m <- (file.size(paste0(bfile, ".bed")) - 3) / ceiling(n2 / 4)
     } else if ("BEDMatrix" %in% class(X)) {
         bfile <- sub("\\.bed$", "", X@path)
         names_X <- rownames(X)
         n2 <- nrow(X)
+        m <- ncol(X)
     } else if (is.matrix(X)) {
         if (!loci_on_cols) { n2 <- ncol(X); names_X <- colnames(X) } else { n2 <- nrow(X); names_X <- rownames(X) }
         bfile <- tmp
-        .popkin_fast_write_bed(X, loci_on_cols, bfile)
+        m <- if (loci_on_cols) ncol(X) else nrow(X)
     } else stop("genotype matrix `X` has unsupported class: ", toString(class(X)))
     if (!is.null(subpops) && n != n2)
         stop("the length of `subpops` (", n, ") disagrees with the number of individuals in the genotype matrix (", n2, ")")
-    args <- c("popkin", "-i", bfile, "-o", tmp, "--f64", "--no-grm", "--overwrite", "-q", "--m-chunk", format(m_chunk_max, scientific = FALSE))
+    if (!is.na(n) && n != n2)
+        warning("User set number of samples that does not match X dimensions (will go with latter): ", n, " != ", n2)
+    chunk <- .popkin_fast_chunk(n2, m, mem_factor, mem_lim, m_chunk_max)
+    if (identical(bfile, tmp)) .popkin_fast_write_bed(X, loci_on_cols, bfile)
+    args <- c("popkin", "-i", bfile, "-o", tmp, "--f64", "--no-grm", "--overwrite", "--m-chunk", format(chunk, scientific = FALSE))
     if (!is.null(subpops)) { writeLines(as.character(subpops), paste0(tmp, ".labs")); args <- c(args, "-l", paste0(tmp, ".labs")) }
     if (mean_of_ratios) args <- c(args, "--mean-of-ratios")
     if (exact) args <- c(args, "--exact")
@@ -57,7 +63,7 @@ popkin_fast <- function(X, subpops = NULL, n = NA, loci_on_cols = FALSE, mean_of
         msg <- sub("^Error: ", "", grep("^Error: ", log, value = TRUE))
         stop(if (length(msg)) msg[1L] else paste(c("popkin_fast failed:", log), collapse = "\n"), call. = FALSE)
     }
-    for (note in sub("^Note: ", "", grep("^Note: ", log, value = TRUE))) message("popkin_fast: ", note)
+    for (note in grep("^Note: ", log, value = TRUE)) message(note)
     kinship <- matrix(readBin(paste0(tmp, ".kinship.f64"), "double", n2 * n2, endian = "little"), n2, n2)
     if (!is.null(names_X)) dimnames(kinship) <- list(names_X, names_X)
     if (!want_M) return(kinship)
@@ -66,6 +72,42 @@ popkin_fast <- function(X, subpops = NULL, n = NA, loci_on_cols = FALSE, mean_of
     info <- utils::read.table(paste0(tmp, ".info.tsv"), sep = "\t", col.names = c("key", "value"))
     if (!is.null(names_X) && info$value[info$key == "M_named"] == 1) dimnames(M) <- list(names_X, names_X)
     list(kinship = kinship, M = M)
+}
+
+# As in popkin 1.3.23's get_mem_lim and solve_m_mem_lim. Memory selects
+# the locus chunks used by popkin, not a bound on the executable's memory.
+.popkin_fast_chunk <- function(n, m, mem_factor, mem_lim, m_chunk_max) {
+    if (n <= 0) stop("`n` must be positive!  Passed ", n)
+    if (!is.na(m) && m <= 0) stop("`m` must be positive!  Passed ", m)
+    if (is.na(mem_lim)) {
+        if (mem_factor <= 0) stop("memory `factor` must be strictly positive!  Passed: ", mem_factor)
+        if (mem_factor > 1) stop("memory `factor` must be <= 1!  Passed: ", mem_factor)
+        bytes <- 1024^3
+        if (.Platform$OS.type == "unix" && file.exists("/proc/meminfo")) {
+            info <- utils::read.table("/proc/meminfo", fill = TRUE, col.names = c("type", "value", "unit"))
+            kb <- info$value
+            names(kb) <- info$type
+            avail <- kb["MemAvailable:"]
+            if (is.na(avail)) avail <- sum(kb[c("MemFree:", "Buffers:", "Cached:")])
+            if (!is.na(avail)) bytes <- avail * 1024 * mem_factor
+        }
+    } else {
+        if (mem_lim <= 0) stop("`mem` must be positive!  Passed ", mem_lim)
+        bytes <- mem_lim * 1024^3
+    }
+
+    # popkin_A budgets 1.5 m*n matrices, 1.5 vectors and one n*n matrix.
+    # R object overheads are 27 and 6 doubles for a matrix and vector.
+    n <- as.double(n)
+    capacity <- (bytes / 8 - 1.5 * 27 - 1.5 * 6 - (n * n + 27)) / (1.5 * n + 1.5)
+    if (capacity < 0)
+        stop("The resulting `m_chunk` was negative!  This is because either `mat_n_n` or `vec_n` ",
+             "are non-zero and `n` alone is too large for the available memory (even for `m_chunk == 0`).  ",
+             "The solution is to free more memory (ideal) or to reduce `n` if possible.")
+    # Balance the chunks before applying the user's cap. The boundaries
+    # determine rounding in mean_of_ratios and can trigger popkin's stops.
+    if (is.na(m)) return(m_chunk_max)  # let the CLI report a missing BED file
+    min(m_chunk_max, if (m < capacity) m else ceiling(m / ceiling(m / capacity)))
 }
 
 # A matrix of genotypes (0, 1, 2, NA: the dosage BEDMatrix returns) as a PLINK fileset.

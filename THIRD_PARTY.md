@@ -15,7 +15,8 @@ PLoS Genetics 17(1): e1009241 (2021). doi:10.1371/journal.pgen.1009241
 * `src/mor.rs`: the `mean_of_ratios` branch of `R/popkin_A.R`.
 * `src/stats.rs`: `R/inbr.R`, `R/inbr_diag.R`, `R/fst.R`, `R/pwfst.R`, `R/mean_kinship.R`,
   `R/weights_subpops.R`, `R/rescale_popkin.R`, `R/validate_kinship.R`.
-* `r/popkin_fast.R`: the argument list of `popkin()` and its checks of `subpops`.
+* `r/popkin_fast.R`: argument checks and locus chunk sizes from `R/popkin.R`,
+  `R/popkin_A.R`, `R/get_mem_lim.R` and `R/solve_m_mem_lim.R`.
 * `examples/hgdp_subset.*`: the sample data `hgdp_subset` of the package (which took it from
   the Bioconductor package lfa: a subset of the Human Genome Diversity Project), written as a
   PLINK fileset.

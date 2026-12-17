@@ -20,7 +20,7 @@ from separate populations. The method is unchanged and the output is the same, t
 bit of every double: popkin's sums are sums of whole numbers, and popkin_fast counts the same
 numbers from bits instead of multiplying matrices of doubles. The authors' own C++ program,
 [popkin-suite](https://github.com/OchoaLab/popkin-suite), is fast too, in single precision;
-popkin_fast is 3 to 12 times faster again on the processors used here (1.5 times on one with AVX-512) and returns popkin's doubles. For a few
+in the public AVX2 campaign it used 3 to 12 times as much CPU time as popkin_fast, which returns popkin's doubles. For a few
 hundred individuals in an R session, popkin itself is fine.
 
 It covers `popkin()` and the functions on a kinship matrix, not the plots, `n_eff()` or `popkin_af()`: [what is here and what is not](AGENTS.md#what-of-the-original-is-here-and-what-is-not).
@@ -84,7 +84,7 @@ popkin's results exactly, errors included, for reproducing an existing analysis.
 | Bundled cases (2 to 260 individuals, both estimators, missing genotypes, fixed and empty loci, subsets): kinship, M, A_min, every function on the matrix, the GRM files, or the message popkin stops with | 70 cases, 700 runs | **0** |
 | 1000 Genomes 30x, 3,202 people: chromosomes 20, 21 and 22 with common variants and chromosome 22 with every variant; chromosome 22 also per continent; both estimators: the matrices of doubles, the GRM files, `inbr`, `pwfst`, `fst` | 25 runs, 200 files | **0** |
 | Simulated cohorts of 1,000 to 20,000 people with families and missing genotypes | 17 runs, 136 files | **0** |
-| `popkin_fast()` called from R: `identical()` value, names, messages | 302 calls | **0** |
+| `popkin_fast()` called from R: `identical()` value, names, messages | 299 bundled calls and 3 public calls | **0** |
 
 The comparison is of the exact mode on Linux x86-64, the reference platform; the default
 mode is identical to it wherever popkin returns numbers. Everything in this table can be
@@ -123,10 +123,13 @@ accuracy as the subpopulations grow: the largest difference to popkin was 0.0001
 
 | Command | Does | popkin |
 |---|---|---|
-| `popkin -i B -o O [-l labels] [-s subset] [-c] [-d] [-t N] [--mean-of-ratios] [--m-chunk N] [--f64] [--exact]` | the kinship matrix of a fileset | `popkin()`, `popkin_A()`, `popkin_A_min_subpops()` |
+| `popkin -i B -o O [-l labels] [-s subset] [-c or -d] [-t N] [--mean-of-ratios] [--m-chunk N] [--f64] [--exact]` | the kinship matrix of a fileset | `popkin()`, `popkin_A()`, `popkin_A_min_subpops()` |
 | `inbr`, `inbr-diag`, `pwfst`, `fst`, `mean-kinship`, `rescale`, `avg-kinship-subpops`, `a-min`, `weights` | the functions on a finished matrix (`-k file`) | `inbr()`, `inbr_diag()`, `pwfst()`, `fst()`, `mean_kinship()`, `rescale_popkin()`, `avg_kinship_subpops()`, `popkin_A_min_subpops()`, `weights_subpops()` |
 | `show file [--matrix]` | a file of doubles as text | |
 | `selftest` | checks this build against bundled results of popkin | |
+
+Use either `-c` or `-d` if changing the GRM scale. For `fst --local`, supply a
+square kinship matrix in the same sample order as the main matrix.
 
 The options `-i -o -l -s -c -d -t` and the GRM files are those of popkin-suite, so its
 command line works with `popkin_fast popkin` in front. Not available: popkin-suite's
@@ -138,6 +141,8 @@ message. Every option, with the files it reads and writes: [AGENTS.md](AGENTS.md
 
 <details>
 <summary><b>How it was validated</b></summary>
+
+The [independent held-out review](docs/VALIDATION.md#held-out-review) of 0.1.0 matched 9,928 of 11,057 calls in exact mode and 9,842 in default mode, including invalid calls and documented corrections in the totals.
 
 The original is popkin 1.3.23 from CRAN in R 4.3.3 with the reference BLAS, reading genotypes
 through BEDMatrix 2.0.4 and writing GRM files with genio 1.1.2 (recipe:
@@ -210,9 +215,8 @@ More sizes, the number of loci, threads and memory: [docs/BENCHMARKS.md](docs/BE
 * Memory grows with the square of the number of people: about 31 GB for 100,000
   people. A matrix for several hundred thousand people does not fit in one machine this way;
   popkin-suite's `--parallel` splits it.
-* The benchmarks are from processors with AVX2. With AVX-512 both popkin_fast and popkin-suite
-  are faster, popkin-suite much more so: in the one run made on such a processor popkin_fast
-  used 1.5 times less CPU time than popkin-suite, not 4 ([docs/BENCHMARKS.md](docs/BENCHMARKS.md), section 5).
+* The speed comparisons use AVX2. The [AVX-512 comparison](docs/BENCHMARKS.md)
+  was interrupted before popkin-suite finished.
 * `mean_of_ratios` reproduces popkin with the reference BLAS and chunks of 1,000 loci; an R
   linked to another BLAS, or with very little free memory, gives other last digits itself.
 * A fileset with one individual is refused.
@@ -250,8 +254,8 @@ A sentence to copy if you have used popkin_fast:
 
 **With `--exact`:**
 
-> Kinship and FST were estimated with popkin ([Ochoa and Storey, 2021](https://doi.org/10.1371/journal.pgen.1009241)) using popkin_fast v0.1.0, a reimplementation of popkin 1.3.23 that, run with `--exact` as here, reproduces its results exactly.
+> Kinship and FST were estimated with popkin ([Ochoa and Storey, 2021](https://doi.org/10.1371/journal.pgen.1009241)) using popkin_fast v0.1.1, a reimplementation of popkin 1.3.23 that, run with `--exact` as here, reproduces its results exactly.
 
 **Without `--exact` (the default mode):**
 
-> Kinship and FST were estimated with popkin ([Ochoa and Storey, 2021](https://doi.org/10.1371/journal.pgen.1009241)) using popkin_fast v0.1.0, a reimplementation of popkin 1.3.23 that, in the default mode used here, gives the results of popkin apart from three documented corrections, which concern loci without any observed genotype or alone in a chunk, where popkin stops or returns NA.
+> Kinship and FST were estimated with popkin ([Ochoa and Storey, 2021](https://doi.org/10.1371/journal.pgen.1009241)) using popkin_fast v0.1.1, a reimplementation of popkin 1.3.23 that, in the default mode used here, gives the results of popkin apart from three documented corrections, which concern loci without any observed genotype or alone in a chunk, where popkin stops or returns NA.

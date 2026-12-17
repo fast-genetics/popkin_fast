@@ -31,8 +31,8 @@ it"); the tables of all runs are in `docs/results/`.
 * **popkin in R is not run for hours.** Where it would need more than about an hour and a
   half, it was run on the first loci of the same fileset and the time scaled with the number
   of loci (its cost per 1,000 loci is constant: it works chunk by chunk). Such numbers are
-  marked "estimate". popkin_fast and popkin-suite were run on everything, except
-  popkin-suite on the cohorts of 100,000, which is marked.
+  marked "estimate". The tables report completed runs only. The popkin-suite runs on
+  cohorts of 100,000 used the first 10,000 loci, as marked.
 * **R's BLAS.** The pinned R uses the reference BLAS, which is what `apt install r-base` and
   CRAN's R give. popkin's time is `crossprod` of a 1,000 x n block, so an R that is linked to
   an optimised, multi-threaded BLAS (OpenBLAS, MKL) is several times faster than the R of
@@ -156,7 +156,9 @@ All 22 chromosomes of the 3,202 people as one fileset, with the labels of the 26
 | every variant | 70,682,995 | 1 | popkin in R (estimate) | 3.8 days | | |
 | every variant | 70,682,995 | 1 | popkin_fast | 575 s | 585 s | 2,328 |
 | every variant | 70,682,995 | 8 | popkin_fast | 17 min | 245 s | 2,328 |
-| every variant | 70,682,995 | 8 | popkin-suite | 3.6 h | 28 min | 47 |
+
+The eight-thread popkin-suite run on every variant [ended with exit 130](results/genome_runs.tsv).
+We withdrew its partial timing and peak memory from this table.
 
 The build that was timed read the table of variants into memory to count its lines, which is most of its peak memory here; the released build counts them in pieces. Measured again with it on the common variants, in another container of the same kind: 74 MB with 1 and with 8 threads, in the same time.
 
@@ -312,16 +314,14 @@ from a few thousand individuals with sequencing data (hours to days in R).
 
 * It can compute the matrix in parts on several machines (`--parallel`) and has
   `popkinpca` for the eigenvectors of very large cohorts; popkin_fast has neither.
-* **On a processor with AVX-512 the gap is small.** Both programs use AVX-512 where the
-  processor has it, and popkin-suite gains far more from it. The campaigns ran on processors
-  without it, but the cloud restarted the whole-genome campaign in a container with an AMD
-  Zen 4, and one run was repeated there before it was stopped: the 22 chromosomes of common
-  variants, one thread, popkin_fast 269 s of CPU time (434 s with AVX2), popkin-suite 397 s
-  (1,927 s with AVX2). So 1.5 times less instead of 4.4. popkin_fast's AVX-512 kernel gives
-  the same bits (the tests ran on such a processor in CI) but was not tuned on one.
+* **AVX-512.** On an AMD Zen 4, popkin_fast used 269 s of CPU time on one thread
+  for the 22 chromosomes of common variants. The corresponding popkin-suite run
+  [ended with exit 130](results/genome_avx512_runs.tsv). We withdrew the speed ratio
+  because the two programs did not both finish.
 
-In every run popkin_fast used less CPU time than popkin-suite (2.3 to 12.0 times less on one thread with AVX2, 1.5 with AVX-512),
-and its values are popkin's doubles where popkin-suite's are single precision (VALIDATION.md).
+In completed one-thread comparisons on AVX2, popkin-suite used 2.3 to 12.0 times as
+much CPU time as popkin_fast. See [VALIDATION.md](VALIDATION.md) for the differences
+between popkin-suite's single precision and popkin's doubles.
 
 ## 6. Called from R
 

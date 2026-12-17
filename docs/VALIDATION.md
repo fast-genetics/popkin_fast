@@ -20,13 +20,83 @@ doubles. popkin_fast with `--exact --f64` writes the same two matrices, and ever
 the same bits. The same holds for what `inbr`, `inbr_diag`, `pwfst`, `fst`, `mean_kinship`,
 `weights_subpops`, `rescale_popkin`, `avg_kinship_subpops` and `popkin_A_min_subpops` return,
 and the GRM files are byte for byte the files `genio::write_grm` writes for popkin's
-matrices. Where popkin stops, popkin_fast `--exact` stops with popkin's message.
+matrices. The key checks popkin's stop messages. Malformed files may produce reader-specific diagnostics.
 
 **popkin against itself.** With the default estimator the result is a sum of whole numbers:
 it was identical with the reference BLAS and with OpenBLAS, and does not depend on the chunk
 size. With `mean_of_ratios = TRUE` it depends on the BLAS and on the chunk size
 (POPKIN_NOTES.md): identity is asked against R with the reference BLAS and chunks of 1,000
 loci, which is what popkin takes when there is enough free memory. Nothing is random.
+
+## Held-out review
+
+On 17 December 2026 a maintainer directed a new GPT-6 session in Codex to
+review v0.1.0 (`883bc01`, ported by Claude Fable 5.2 in Claude Code).
+The reviewer generated the [set and replay instructions](../validation/heldout/2026-12-17/)
+before seeing the implementation, previous reviews or bundled answers.
+Separate agents made the fixes. The reviewer checked the changes and replayed
+the original set in both modes.
+
+The [manifest](https://github.com/fast-genetics/skills/issues/111#issuecomment-7813799333)
+covers 512 panels, two simulation seeds, public HGDP subsets, shuffled samples
+and loci, reversed alleles, missing and fixed loci, duplicates, chunk boundaries,
+subsets, malformed inputs, both estimators, the matrix commands and the R API.
+Of 11,057 calls, six used the same matrix and arguments as the bundled
+`n3_m1_mor` case (09571–09574, 09579 and 09581). No BED file matched.
+An all-zero weight vector matched the bytes of an unrelated count matrix.
+
+| Comparison with unmodified popkin 1.3.23 | Exact | Default |
+|---|---:|---:|
+| [First run on 0.1.0](https://github.com/fast-genetics/skills/issues/111#issuecomment-7813870656) | 9,928 / 11,057 | 9,842 / 11,057 |
+| [Replay on 0.1.1](https://github.com/fast-genetics/skills/issues/111#issuecomment-7814073020) | 10,006 / 11,057 | 9,920 / 11,057 |
+
+Linux x86-64 SHA-256 for the published 0.1.0 binary was
+`d4d57af861610062de62b44f0487f6060586592aa8b7b4d9dd8af084ee67e49c`.
+For the local 0.1.1 candidate it was
+`c7e6738a1a155daca4e9535f74ffd2d110d8b6e520f842a590e9c9a09c3c9a91`.
+All 41,916 hashes verified before and after replay. No matching case regressed.
+
+### Accounting for the differences
+
+* The R wrapper ignored memory limits. On a separate 31 by 10 example,
+  `mem_lim=5e-6` changed the last bits of 61 of 100 mean-of-ratios entries.
+  The wrapper now follows R's chunk sizing, validates the memory arguments,
+  warns about a mismatched sample count and reports zero loci correctly.
+  Four frozen calls now match. Of 30 targeted checks, 22 failed before and
+  all passed after the fix.
+* Two `fst -l` errors now match R's weight-length diagnostics. The first
+  matrix is checked before the local matrix, fixing error precedence on
+  another 72 calls.
+* The reviewer used 1,024 local inbreeding vectors where the CLI requires
+  square matrices. They accounted for 1,010 differences initially and 938
+  on replay. All 1,024 separate calls with local matrices matched pinned R.
+  Another 73 calls combined mutually exclusive `-c` and `-d`. One truncated
+  BED was rejected by both readers with different file-size messages.
+* Printed NA and NaN values cannot preserve the quiet bit or sign in 39
+  cases. All 39 matched byte for byte with binary scalar output.
+* Default mode made 86 documented corrections in each run. All 76 CLI
+  results and 10 R results agreed with the independent correction check.
+  The 72 non-quiet CLI calls gave notes. Four used `-q`. The wrapper had
+  suppressed all ten notices and now forwards them.
+
+### Other checks
+
+The regenerated bundled key matched the repository. Missing answer files
+could silently reduce coverage, and a failed CLI probe could skip every
+level. The tests now require the expected files and reject failed probes.
+Removing an inbreeding file or altering one kinship byte now fails.
+Campaign and summary scripts reject failed programs and missing or changed
+identity evidence. Two interrupted popkin-suite runs had exit 130, so we
+withdrew the whole-genome eight-thread timing and AVX-512 comparison.
+The original timing tables remain available.
+
+The candidate passed `cargo test --release --locked`, 48 selftest runs,
+all four levels in `bash validation/check_levels.sh`, and compile checks
+for the other three targets. The public HGDP example gave 16 matching
+files across both estimators and 302 matching R calls including three on
+HGDP. The 1000 Genomes tables below are historical. The patch changes
+the wrapper, command validation and tests. It leaves the four core files
+that require a full public rerun unchanged.
 
 ## 1. The bundled answer key (in `cargo test`, without R)
 
@@ -41,12 +111,12 @@ then holds its message.
 
 | What is compared with popkin 1.3.23 | How much | Different |
 |---|---:|---:|
-| Kinship, M, A and A_min, or the message popkin stops with: every case at every level of vector instructions (plain, popcnt, AVX2, AVX-512), 1 and 3 threads, two block sizes, with and without the kernel for rare variants | 700 runs of 70 cases (560 on a machine without AVX-512) | **0** |
-| `inbr`, `inbr_diag`, `pwfst`, `fst` (no weights, given weights, `weights_subpops`, with sub-subpopulations, `x_local`), `mean_kinship` (with and without weights), `rescale_popkin` (three ways), `avg_kinship_subpops`, `popkin_A_min_subpops`, `weights_subpops` | in each of the 54 cases that are not marked large | **0** |
+| Kinship, M and A_min (also A on the 55 small successes), or the message popkin stops with: every case at every level of vector instructions (plain, popcnt, AVX2, AVX-512), 1 and 3 threads, two block sizes, with and without the kernel for rare variants | 700 runs of 70 cases (560 on a machine without AVX-512) | **0** |
+| `inbr`, `inbr_diag`, `pwfst`, `fst` (no weights, given weights, `weights_subpops`, with sub-subpopulations, `x_local`), `mean_kinship` (with and without weights), `rescale_popkin` (three ways), `avg_kinship_subpops`, `popkin_A_min_subpops`, `weights_subpops` | 55 successful small cases, including 45 with labels | **0** |
 | GRM files (`.grm.bin`, `.grm.N.bin`, `.grm.id`) against `genio::write_grm`: kinship, `-c` and `-d`; `.Amin.txt` | 165 sets of files | **0** |
 | The default mode against the exact mode: identical where popkin returns numbers (59 cases) or stops because there is one label only (2) | 61 cases | **0** |
 | The default mode where popkin stops (7 cases) or returns a matrix of NA (2): a matrix of numbers and a note that names popkin's behaviour | 9 cases | all 9 as intended |
-| Called from R (`validation/call_from_r.R`): `identical()` value with names, both list elements of `want_M`, popkin's messages; from a path, a BEDMatrix, and matrices with loci in rows or columns, integer or double, with and without names | 302 calls | **0** |
+| Called from R (`validation/call_from_r.R`): `identical()` value with names, both list elements of `want_M`, popkin's messages; from a path, a BEDMatrix, and matrices with loci in rows or columns, integer or double, with and without names | 299 bundled plus 3 with a public panel | **0** |
 
 `popkin_fast selftest` runs six of the cases at every level of the machine it runs on.
 `validation/check_levels.sh` runs all of them through the program itself.
@@ -56,8 +126,7 @@ kernel. The AVX-512 kernel is compared with popkin by the tests wherever they ru
 processor that has it: the CI runner of the first release had, and all 700 runs of the key
 there (the 560 above plus the 140 of that level) were identical.
 
-**One individual** is the one input where `--exact` does not follow popkin: popkin fails on
-it in several ways, popkin_fast asks for two individuals.
+**One individual.** The tool requires at least two individuals.
 
 ## 2. The public campaign: 1000 Genomes
 
@@ -148,7 +217,7 @@ Files compared with popkin's: 136; identical: 136; different: 0.
 ## popkin-suite
 
 popkin-suite was run beside the others wherever the default estimator was used. Its
-`.grm.N.bin` (the counts) is identical to popkin's in every run. Its kinship values are
+`.grm.N.bin` (the counts) is identical to popkin's in every completed comparison. Its kinship values are
 single precision, and its minimum over subpopulations is a sum of floats, so they differ from
 popkin's: by about 1e-6 for a few thousand individuals, and by more as the subpopulations
 grow.
@@ -186,18 +255,18 @@ there by fast_core's own CI).
 
 ```bash
 cargo test --release                                   # part 1; no R needed
-validation/check_levels.sh target/release/popkin_fast  # every case through the program, every level
+bash validation/check_levels.sh target/release/popkin_fast  # every case through the program, every level
 
 # parts 2 and 3 need the originals: build container/original/popkin_original.def, and inside it
-validation/public/01_wgs_chr.sh 22 data/               # chromosome 22 with every variant, from the 1000 Genomes server
+bash validation/public/01_wgs_chr.sh 22 data/               # chromosome 22 with every variant, from the 1000 Genomes server
 #   the "common" filesets (kg38_all_chr<N>: the same panel, variants of frequency 0.5% and more) are made by
 #   validation/public/01c_build_1000g_panel.sh of https://github.com/fast-genetics/cojo_fast
-validation/public/02_prepare.sh data/common_chr data/kg_wgs_chr samples.txt work/
+bash validation/public/02_prepare.sh data/common_chr data/kg_wgs_chr samples.txt work/
 python3 validation/campaign.py --runs validation/public/runs.tsv --root work --out results --bin target/release/popkin_fast --jobs 3
 python3 validation/summarise.py identity results
-Rscript validation/call_from_r.R target/release/popkin_fast
+Rscript validation/call_from_r.R target/release/popkin_fast examples/hgdp_subset examples/hgdp_subset.labs.txt
 
-validation/synthetic/make_cohorts.sh validation/synthetic/cohorts.tsv sim/
+bash validation/synthetic/make_cohorts.sh validation/synthetic/cohorts.tsv sim/
 python3 validation/campaign.py --runs validation/synthetic/runs_scaling.tsv --root sim --out results_sim --bin target/release/popkin_fast --jobs 6
 ```
 
