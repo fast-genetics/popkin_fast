@@ -128,10 +128,9 @@ fn cmd_popkin(a: &mut Args) -> Result<(), String> {
 }
 
 fn kin(a: &mut Args) -> Result<Sq, String> { Sq::from_file(&a.need(&["-k", "--kinship"])?, "kinship") }
-fn weights_arg(a: &mut Args, n: usize) -> Result<Option<Vec<f64>>, String> {
+fn weights_arg(a: &mut Args) -> Result<Option<Vec<f64>>, String> {
     if let Some(p) = a.value(&["-w", "--weights"])? { return Ok(Some(io::read_f64(&p)?)); }
     if let Some(l) = labs(a)? {
-        if l.len() != n { return Err(format!("the number of labels ({}) and of individuals ({n}) differ", l.len())); }
         let sub = match a.value(&["--sublabs"])? { Some(p) => Some(io::read_lines(&p)?), None => None };
         return Ok(Some(stats::weights_subpops(&l, sub.as_deref())?));
     }
@@ -145,10 +144,11 @@ fn cmd(name: &str, a: &mut Args) -> Result<(), String> {
         "inbr-diag" | "inbr_diag" => { let k = kin(a)?; let o = a.need(&["-o", "--out"])?; a.finish()?; io::write_f64(&o, &stats::inbr_diag(&k)?.d) }
         "pwfst" => { let k = kin(a)?; let o = a.need(&["-o", "--out"])?; a.finish()?; io::write_f64(&o, &stats::pwfst(&k)?.d) }
         "fst" => {
-            let k = kin(a)?;
-            let w = weights_arg(a, k.n)?;
+            // R validates both matrices before evaluating weights_subpops(labs).
+            let x = stats::inbr(&kin(a)?)?;
             let local = match a.value(&["--local"])? { Some(p) => Some(stats::inbr(&Sq::from_file(&p, "x_local")?)?), None => None };
-            let v = stats::fst(&stats::inbr(&k)?, w.as_deref(), local.as_deref())?;
+            let w = weights_arg(a)?;
+            let v = stats::fst(&x, w.as_deref(), local.as_deref())?;
             scalar(a, v)
         }
         "mean-kinship" | "mean_kinship" => {

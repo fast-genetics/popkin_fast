@@ -14,9 +14,10 @@ seconds, peak memory), DIR/compare.tsv one row per comparison:
   default against exact, plain against exact      kinship and M
   suite against default   the floats of the .grm.bin files: how many differ and by how much
 --jobs N runs N of the runs side by side (each program uses the threads of its run).
+Use a fresh run ID in DIR so a failed program cannot leave old results to compare.
 The large outputs of a run are deleted after its comparisons unless --keep is given.
 Needs R with popkin, BEDMatrix and genio for the program R, and popkin_suite on the PATH for suite."""
-import argparse, array, os, shutil, subprocess, sys, threading
+import argparse, array, os, re, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,6 +36,8 @@ def timed(cmd, log):
 def same_file(a, b):
     if not (os.path.exists(a) and os.path.exists(b)):
         return "missing"
+    if not os.path.getsize(a) or not os.path.getsize(b):
+        return "empty"
     if os.path.getsize(a) != os.path.getsize(b):
         return "different size"
     with open(a, "rb") as f, open(b, "rb") as g:
@@ -84,10 +87,39 @@ def floats(a, b):
     return f"{n_diff} of {total} floats differ, largest difference {worst:.3g}"
 
 
+def comparisons(programs, n):
+    """File pairs expected in both the campaign and its saved report."""
+    matrices = ("kinship.f64", "M.f64") if n <= 30000 else ()
+    if "exact" in programs:
+        if "R" in programs:
+            files = matrices + ("grm.bin", "grm.N.bin", "grm.id")
+            if matrices:
+                files += ("inbr.f64", "pwfst.f64", "fst.f64")
+            for ext in files:
+                yield "exact", "R", ext
+        for other in ("default", "plain"):
+            if other in programs:
+                for ext in matrices:
+                    yield other, "exact", ext
+    if "suite" in programs and "default" in programs:
+        for ext in ("grm.bin", "grm.N.bin", "Amin.txt"):
+            yield "suite", "default", ext
+
+
+def passed(comparison, ext, result, n):
+    # popkin-suite's single-precision kinship and minimum can differ.
+    if comparison == "suite against default":
+        if ext == "grm.bin":
+            return bool(re.fullmatch(rf"\d+ of {n*(n+1)//2} floats differ, largest difference \S+", result))
+        if ext == "Amin.txt":
+            return bool(re.fullmatch(r"identical|different size|differs at byte \d+", result))
+    return result == "identical"
+
+
 def one(run, a):
     rid, bfile, labs, est, loci, programs, threads = (run[k] for k in ("id", "bfile", "labs", "estimator", "loci", "programs", "threads"))
     d = os.path.join(a.out, rid)
-    os.makedirs(d, exist_ok=True)
+    os.makedirs(d)
     bfile = os.path.join(a.root, bfile)
     if labs != "-":
         labs = os.path.join(a.root, labs)
@@ -100,7 +132,10 @@ def one(run, a):
     lab = [] if labs == "-" else ["-l", labs]
     mor = ["--mean-of-ratios"] if est == "mor" else []
     rows, comps = [], []
-    for prog in programs.split(","):
+    progs = programs.split(",")
+    if len(set(progs)) != len(progs):
+        raise ValueError(f"{rid}: duplicate program")
+    for prog in progs:
         o = os.path.join(d, prog)
         if prog == "R":
             cmd = ["Rscript", os.path.join(HERE, "orig_popkin.R"), bfile, o, "grm=1"] + ([] if labs == "-" else ["labs=" + labs]) + (["mor=1"] if mor else [])
@@ -116,27 +151,28 @@ def one(run, a):
             cmd = [a.bin, "popkin", "-i", bfile, "-o", o, "-t", t, "--overwrite"] + f64 + lab + mor + extra
         rc, wall, cpu, rss = timed(cmd, o + ".log")
         rows.append([rid, n, m, est, "-" if labs == "-" else os.path.basename(labs), prog, t, f"{wall:.2f}", f"{cpu:.2f}", f"{rss:.0f}", rc])
-    progs = programs.split(",")
     p = lambda prog, ext: os.path.join(d, prog + "." + ext)
-    if "R" in progs and "exact" in progs:
-        for ext in ("kinship.f64", "M.f64", "grm.bin", "grm.N.bin", "grm.id"):
-            comps.append([rid, "exact against R", ext, same_file(p("exact", ext), p("R", ext))])
-        # the functions on the finished matrix, each program on its own kinship matrix
-        subprocess.run(["Rscript", os.path.join(HERE, "orig_stats.R"), p("R", "kinship.f64"), labs, p("R", "")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    failed = {r[5] for r in rows if r[-1]}
+    if n <= 30000 and "R" in progs and "exact" in progs and not failed:
         k = p("exact", "kinship.f64")
-        subprocess.run([a.bin, "inbr", "-k", k, "-o", p("exact", "inbr.f64")])
-        subprocess.run([a.bin, "pwfst", "-k", k, "-o", p("exact", "pwfst.f64")])
-        subprocess.run([a.bin, "fst", "-k", k, "-o", p("exact", "fst.f64")] + lab, stdout=subprocess.DEVNULL)
-        for ext in ("inbr.f64", "pwfst.f64", "fst.f64"):
-            comps.append([rid, "exact against R", ext, same_file(p("exact", ext), p("R", ext))])
-    for other in ("default", "plain"):
-        if other in progs and "exact" in progs:
-            for ext in ("kinship.f64", "M.f64"):
-                comps.append([rid, other + " against exact", ext, same_file(p(other, ext), p("exact", ext))])
-    if "suite" in progs and "default" in progs:
-        comps.append([rid, "suite against default", "grm.bin", floats(p("suite", "grm.bin"), p("default", "grm.bin"))])
-        comps.append([rid, "suite against default", "grm.N.bin", same_file(p("suite", "grm.N.bin"), p("default", "grm.N.bin"))])
-        comps.append([rid, "suite against default", "Amin.txt", same_file(p("suite", "Amin.txt"), p("default", "Amin.txt"))])
+        commands = [
+            ["Rscript", os.path.join(HERE, "orig_stats.R"), p("R", "kinship.f64"), labs, p("R", "")],
+            [a.bin, "inbr", "-k", k, "-o", p("exact", "inbr.f64")],
+            [a.bin, "pwfst", "-k", k, "-o", p("exact", "pwfst.f64")],
+            [a.bin, "fst", "-k", k, "-o", p("exact", "fst.f64")] + lab,
+        ]
+        for cmd in commands:
+            if subprocess.run(cmd, stdout=subprocess.DEVNULL).returncode:
+                failed.add("R" if cmd[0] == "Rscript" else "exact")
+                break
+    errors = [f"{prog} failed" for prog in sorted(failed)]
+    for left, right, ext in comparisons(progs, n):
+        name = f"{left} against {right}"
+        compare = floats if left == "suite" and ext == "grm.bin" else same_file
+        result = "command failed" if failed.intersection((left, right)) else compare(p(left, ext), p(right, ext))
+        comps.append([rid, name, ext, result])
+        if not passed(name, ext, result, n):
+            errors.append(f"{name} {ext}: {result}")
     if not a.keep:
         for f in os.listdir(d):
             if not f.endswith(".log"):
@@ -150,6 +186,9 @@ def one(run, a):
                 f.write("\t".join(c) + "\n")
         print(rid, "done:", "; ".join(f"{r[5]} {r[8]} s" for r in rows), flush=True)
 
+    if errors:
+        raise RuntimeError(f"{rid}: " + "; ".join(errors))
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -161,6 +200,9 @@ def main():
     runs = [dict(zip(lines[0], l)) for l in lines[1:]]
     if a.only:
         runs = [r for r in runs if r["id"] in a.only.split(",")]
+    ids = {r["id"] for r in runs}
+    if not ids or len(ids) != len(runs) or (a.only and ids != set(a.only.split(","))):
+        ap.error("empty selection, duplicate run ID or unknown --only ID")
     if not os.path.exists(os.path.join(a.out, "runs.tsv")):
         open(os.path.join(a.out, "runs.tsv"), "w").write("id\tindividuals\tloci\testimator\tlabels\tprogram\tthreads\twall_s\tcpu_s\tpeak_mb\texit\n")
         open(os.path.join(a.out, "compare.tsv"), "w").write("id\tcomparison\tfile\tresult\n")

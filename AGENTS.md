@@ -42,7 +42,7 @@ of popkin is added to this tool, not made as a new one. The method is the
 * **A few hundred individuals and a few thousand loci in an R session:** popkin itself takes
   a tenth of a second; nothing is gained.
 * **popkin-suite**, the authors' own C++ program for `popkin()`, is fast too: popkin_fast is a
-  few times faster on processors with AVX2 (1.5 times with AVX-512) and scales better with threads, and it gives popkin's doubles where
+  few times faster on processors with AVX2 and scales better with threads, and it gives popkin's doubles where
   popkin-suite gives single precision (its kinship agrees with popkin's to about 1e-6). For
   the matrix in parts on several machines (`--parallel`) and for the eigenvectors
   (`popkinpca`), use popkin-suite.
@@ -105,6 +105,7 @@ popkin_fast popkin -i mydata -o out -l labels.txt -d          # twice the kinshi
   `popkin(mean_of_ratios = TRUE)`, with `--m-chunk N` for `m_chunk_max` (the only place where
   the chunk size changes a digit); `--overwrite` replaces existing output (without it the
   program stops, as popkin-suite does).
+* Choose at most one of `-c` and `-d`.
 * Output:
   * `out.grm.bin`: the lower triangle with the diagonal, by rows, as floats; `out.grm.N.bin`:
     the number of loci both individuals of a pair have, the same way; `out.grm.id`: family
@@ -136,6 +137,9 @@ popkin_fast weights -l labels.txt [--sublabs sublabels.txt] -o weights.f64      
 popkin_fast show inbr.f64                                             # a file of doubles as text; --matrix for a square one
 ```
 
+For `fst --local`, supply a square matrix of local kinship doubles in the same
+sample order as `-k`. Local inbreeding vectors are supported only in R's `fst()`.
+
 These read the whole matrix into memory (8 bytes per pair of individuals, twice that while
 it is checked for symmetry), as R does.
 
@@ -149,12 +153,15 @@ fst(kinship, weights_subpops(subpops))                 # popkin's own functions,
 
 `popkin_fast()` has the arguments of `popkin()` plus `exact`, `threads` and `program`. With
 `exact = TRUE` its value is `identical()` to popkin's, names included, and it stops with
-popkin's message where popkin stops.
+popkin's message on the tested R stops. The memory arguments select popkin's
+chunk sizes. They do not impose a memory cap on the executable. The wrapper
+forwards correction notices as R messages.
 
 ## Exit status, warnings, errors
 
 * 0: done. 1: stopped, with `Error: <message>` on standard error. Where popkin stops, the
   message is popkin's (for example `At least two subpopulations are required (K = 1)!`).
+* Malformed files can get a reader-specific diagnostic, including the expected dimensions for a truncated BED.
 * `Note:` lines on standard error say where the default mode did not follow popkin.
 * A pair of individuals without a locus that both have gets NaN, and then the minimum and
   the whole matrix are NaN, as in popkin: remove such individuals first.
@@ -174,8 +181,8 @@ popkin's message where popkin stops.
 ## Build and test
 
 ```bash
-./build.sh                      # cargo build --release, then selftest
-cargo test --release            # the bundled answer key (tests/key/cases): 68 cases, every bit, at every level of vector instructions
+bash build.sh                      # cargo build --release, then selftest
+cargo test --release            # the bundled answer key (tests/key/cases): 70 cases, every bit, at every level of vector instructions
 ```
 
 No R is needed for the tests. The key is rebuilt, inside the container of the original
